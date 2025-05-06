@@ -1,6 +1,9 @@
 
 import React from 'react';
 import { TestResult } from '../types';
+import StatsHeatmap from './StatsHeatmap';
+import StatsGraph from './StatsGraph';
+import { ChartBar, Heatmap } from 'lucide-react';
 
 interface StatsProps {
   results: TestResult[];
@@ -44,7 +47,27 @@ const Stats: React.FC<StatsProps> = ({ results }) => {
         </div>
       </div>
       
+      {/* Add new visualizations */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="border-2 border-black p-4">
+          <div className="flex items-center mb-4">
+            <Heatmap className="mr-2" />
+            <h3 className="text-lg font-bold">Daily Activity</h3>
+          </div>
+          <StatsHeatmap results={results} />
+        </div>
+        
+        <div className="border-2 border-black p-4">
+          <div className="flex items-center mb-4">
+            <ChartBar className="mr-2" />
+            <h3 className="text-lg font-bold">Performance Trends</h3>
+          </div>
+          <StatsGraph results={results} />
+        </div>
+      </div>
+      
       <div className="overflow-x-auto">
+        <h3 className="text-lg font-bold mb-4">Recent Tests</h3>
         <table className="w-full border-collapse">
           <thead>
             <tr className="bg-black text-white">

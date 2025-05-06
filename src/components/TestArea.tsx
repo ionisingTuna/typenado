@@ -222,8 +222,8 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
       resetTest();
       e.preventDefault();
     }
-    // Tab key to restart test after it's completed
-    if (e.key === 'Tab' && !isActive && startTime && endTime) {
+    // Tab key to restart test (both after completion and during a test)
+    if (e.key === 'Tab') {
       resetTest();
       e.preventDefault();
     }
@@ -328,7 +328,7 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
       
       <div className="flex flex-wrap gap-4 mt-4 text-sm">
         <div>Press <span className="px-1 bg-black text-white">ESC</span> to reset</div>
-        <div>Press <span className="px-1 bg-black text-white">TAB</span> to restart after test</div>
+        <div>Press <span className="px-1 bg-black text-white">TAB</span> to restart test</div>
       </div>
     </div>
   );

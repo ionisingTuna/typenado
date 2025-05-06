@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TestResult } from '../types';
 
 interface TestResultsProps {
@@ -8,6 +8,21 @@ interface TestResultsProps {
 }
 
 const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
+  // Add tab key listener for quick restart
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        onRestart();
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onRestart]);
+
   const formatMode = (mode: string) => {
     if (mode.startsWith('time')) {
       return `${mode.replace('time', '')}s`;
@@ -67,7 +82,7 @@ const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
         onClick={onRestart}
         className="mode-button w-full md:w-auto"
       >
-        Restart Test
+        Restart Test (or press Tab)
       </button>
     </div>
   );
