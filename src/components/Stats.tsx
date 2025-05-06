@@ -3,7 +3,7 @@ import React from 'react';
 import { TestResult } from '../types';
 import StatsHeatmap from './StatsHeatmap';
 import StatsGraph from './StatsGraph';
-import { ChartBar, Heatmap } from 'lucide-react';
+import { ChartBar, CalendarDays } from 'lucide-react';
 
 interface StatsProps {
   results: TestResult[];
@@ -47,11 +47,10 @@ const Stats: React.FC<StatsProps> = ({ results }) => {
         </div>
       </div>
       
-      {/* Add new visualizations */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="border-2 border-black p-4">
           <div className="flex items-center mb-4">
-            <Heatmap className="mr-2" />
+            <CalendarDays className="mr-2" />
             <h3 className="text-lg font-bold">Daily Activity</h3>
           </div>
           <StatsHeatmap results={results} />
