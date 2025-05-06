@@ -69,7 +69,7 @@ const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
         
         <div className="bg-black text-white p-4">
           <div className="text-xs uppercase mb-1">Time</div>
-          <div>{Math.round((new Date(result.date).getTime() - new Date(result.date).getTime() + result.duration * 1000) / 1000)}s</div>
+          <div>{result.duration}s</div>
         </div>
         
         <div className="bg-black text-white p-4">

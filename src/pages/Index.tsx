@@ -31,6 +31,10 @@ const Index = () => {
     setCurrentResult(null);
   };
 
+  const handleDeleteResult = (date: string) => {
+    setResults(prev => prev.filter(result => result.date !== date));
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Easter egg: toggle CRT mode with 'c' key
@@ -74,7 +78,7 @@ const Index = () => {
               {showStats ? 'Hide Stats' : 'Show Stats'}
             </button>
             
-            {showStats && <Stats results={results} />}
+            {showStats && <Stats results={results} onDeleteResult={handleDeleteResult} />}
           </div>
         )}
       </main>

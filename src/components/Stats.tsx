@@ -1,15 +1,35 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { TestResult } from '../types';
 import StatsHeatmap from './StatsHeatmap';
 import StatsGraph from './StatsGraph';
-import { ChartBar, CalendarDays } from 'lucide-react';
+import { ChartBar, CalendarDays, Trash2 } from 'lucide-react';
+import { 
+  Pagination, 
+  PaginationContent, 
+  PaginationItem, 
+  PaginationLink, 
+  PaginationNext, 
+  PaginationPrevious 
+} from './ui/pagination';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from './ui/table';
 
 interface StatsProps {
   results: TestResult[];
+  onDeleteResult?: (date: string) => void;
 }
 
-const Stats: React.FC<StatsProps> = ({ results }) => {
+const Stats: React.FC<StatsProps> = ({ results, onDeleteResult }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const resultsPerPage = 10;
+  
   if (results.length === 0) {
     return null;
   }
@@ -24,9 +44,36 @@ const Stats: React.FC<StatsProps> = ({ results }) => {
 
   const bestWpm = Math.max(...results.map(result => result.wpm));
   
-  const lastTenResults = [...results]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 10);
+  // Sort results by date (newest first)
+  const sortedResults = [...results].sort((a, b) => 
+    new Date(b.date).getTime() - new Date(a.date).getTime()
+  );
+  
+  // Get current page data
+  const indexOfLastResult = currentPage * resultsPerPage;
+  const indexOfFirstResult = indexOfLastResult - resultsPerPage;
+  const currentResults = sortedResults.slice(indexOfFirstResult, indexOfLastResult);
+  
+  // Calculate total pages
+  const totalPages = Math.ceil(sortedResults.length / resultsPerPage);
+  
+  // Change page
+  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  
+  const handleDeleteResult = (date: string) => {
+    if (onDeleteResult) {
+      onDeleteResult(date);
+    }
+  };
+  
+  const formatMode = (mode: string, duration: number) => {
+    if (mode.startsWith('time')) {
+      return `${duration}s`;
+    } else if (mode.startsWith('words')) {
+      return `${duration} words`;
+    }
+    return mode;
+  };
 
   return (
     <div className="w-full max-w-4xl mt-8 grid gap-8">
@@ -66,35 +113,78 @@ const Stats: React.FC<StatsProps> = ({ results }) => {
       </div>
       
       <div className="overflow-x-auto">
-        <h3 className="text-lg font-bold mb-4">Recent Tests</h3>
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-black text-white">
-              <th className="p-2 text-left">Date</th>
-              <th className="p-2 text-right">WPM</th>
-              <th className="p-2 text-right">Accuracy</th>
-              <th className="p-2 text-right">Raw</th>
-              <th className="p-2 text-right">Consistency</th>
-              <th className="p-2 text-left">Mode</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lastTenResults.map((result, index) => (
-              <tr key={index} className={index % 2 === 0 ? 'bg-white' : ''}>
-                <td className="p-2 text-left">
+        <h3 className="text-lg font-bold mb-4">All Test Results</h3>
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-black">
+              <TableHead className="text-white">Date</TableHead>
+              <TableHead className="text-white text-right">WPM</TableHead>
+              <TableHead className="text-white text-right">Accuracy</TableHead>
+              <TableHead className="text-white text-right">Raw</TableHead>
+              <TableHead className="text-white text-right">Consistency</TableHead>
+              <TableHead className="text-white">Mode</TableHead>
+              {onDeleteResult && (
+                <TableHead className="text-white w-10"></TableHead>
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {currentResults.map((result, index) => (
+              <TableRow key={result.date} className={index % 2 === 0 ? 'bg-white' : ''}>
+                <TableCell>
                   {new Date(result.date).toLocaleDateString()} {new Date(result.date).toLocaleTimeString()}
-                </td>
-                <td className="p-2 text-right">{result.wpm}</td>
-                <td className="p-2 text-right">{result.accuracy}%</td>
-                <td className="p-2 text-right">{result.rawWpm}</td>
-                <td className="p-2 text-right">{result.consistency}%</td>
-                <td className="p-2 text-left">
-                  {result.mode.startsWith('time') ? `${result.duration}s` : `${result.duration} words`}
-                </td>
-              </tr>
+                </TableCell>
+                <TableCell className="text-right">{result.wpm}</TableCell>
+                <TableCell className="text-right">{result.accuracy}%</TableCell>
+                <TableCell className="text-right">{result.rawWpm}</TableCell>
+                <TableCell className="text-right">{result.consistency}%</TableCell>
+                <TableCell>
+                  {formatMode(result.mode, result.duration)}
+                </TableCell>
+                {onDeleteResult && (
+                  <TableCell>
+                    <button 
+                      onClick={() => handleDeleteResult(result.date)}
+                      className="p-1 hover:bg-gray-100"
+                      aria-label="Delete result"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </TableCell>
+                )}
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
+        
+        {totalPages > 1 && (
+          <Pagination className="mt-4">
+            <PaginationContent>
+              {currentPage > 1 && (
+                <PaginationItem>
+                  <PaginationPrevious onClick={() => paginate(currentPage - 1)} />
+                </PaginationItem>
+              )}
+              
+              {Array.from({ length: totalPages }, (_, i) => (
+                <PaginationItem key={i + 1}>
+                  <PaginationLink 
+                    isActive={currentPage === i + 1}
+                    onClick={() => paginate(i + 1)}
+                  >
+                    {i + 1}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+              
+              {currentPage < totalPages && (
+                <PaginationItem>
+                  <PaginationNext onClick={() => paginate(currentPage + 1)} />
+                </PaginationItem>
+              )}
+            </PaginationContent>
+          </Pagination>
+        )}
       </div>
     </div>
   );
