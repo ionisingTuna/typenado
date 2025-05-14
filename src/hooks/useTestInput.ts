@@ -224,9 +224,15 @@ export function useTestInput({
       e.preventDefault();
     }
     // Tab key to restart test (both after completion and during a test)
-    if (e.key === 'Tab') {
+    else if (e.key === 'Tab') {
       resetTest();
       e.preventDefault();
+      // Make sure the input still has focus after resetting
+      setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+        }
+      }, 0);
     }
   }, [resetTest]);
 
