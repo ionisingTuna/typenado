@@ -14,6 +14,7 @@ interface TestAreaProps {
 }
 
 const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTestComplete }) => {
+  // We're using the same hook interface, so the components don't need to change
   const {
     words,
     input,
