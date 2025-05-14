@@ -1,8 +1,17 @@
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { getRandomWords } from '../data/wordList';
 import { TestMode, TestResult } from '../types';
-import { Progress } from './ui/progress';
-import { Timer, ArrowRight } from 'lucide-react';
+import WordsDisplay from './test/WordsDisplay';
+import TestProgressIndicator from './test/TestProgressIndicator';
+import TestShortcuts from './test/TestShortcuts';
+import { 
+  getTestDuration, 
+  getWordCount, 
+  calculateLiveMetrics, 
+  calculateTestResult,
+  isTimeBasedTest
+} from '../utils/testUtils';
 
 interface TestAreaProps {
   mode: TestMode;
@@ -30,27 +39,6 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
   const inputRef = useRef<HTMLInputElement>(null);
   const wordSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
-  // Determine test parameters based on mode
-  const getTestDuration = useCallback(() => {
-    switch (mode) {
-      case 'time15': return 15;
-      case 'time30': return 30;
-      case 'time60': return 60;
-      case 'custom': return customTime || 30;
-      default: return null; // For word count tests
-    }
-  }, [mode, customTime]);
-
-  const getWordCount = useCallback(() => {
-    switch (mode) {
-      case 'words25': return 25;
-      case 'words50': return 50;
-      case 'words100': return 100;
-      case 'custom': return customWords || 50;
-      default: return 200; // For time-based tests, load more words than needed
-    }
-  }, [mode, customWords]);
-
   // Initialize the test
   useEffect(() => {
     resetTest();
@@ -61,16 +49,18 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     let interval: NodeJS.Timeout | undefined;
     
     // If this is a time-based test and it's active
-    if (isActive && startTime && ['time15', 'time30', 'time60', 'custom'].includes(mode) && mode !== 'words25' && mode !== 'words50' && mode !== 'words100') {
-      const duration = getTestDuration();
+    if (isActive && startTime && isTimeBasedTest(mode)) {
+      const duration = getTestDuration(mode, customTime);
       if (duration) {
         interval = setInterval(() => {
           const elapsed = Math.floor((Date.now() - startTime) / 1000);
           const remaining = Math.max(0, duration - elapsed);
           setTimeLeft(remaining);
           
-          // Calculate live WPM and accuracy
-          calculateLiveMetrics();
+          // Update live metrics
+          const metrics = calculateLiveMetrics(startTime, correctChars, incorrectChars);
+          setLiveWpm(metrics.wpm);
+          setLiveAccuracy(metrics.accuracy);
           
           if (remaining === 0) {
             endTest();
@@ -84,28 +74,9 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     };
   }, [isActive, startTime, mode, correctChars, incorrectChars]);
 
-  // Calculate live metrics
-  const calculateLiveMetrics = () => {
-    if (startTime) {
-      const durationInSeconds = (Date.now() - startTime) / 1000;
-      
-      if (durationInSeconds > 0) {
-        // Calculate WPM
-        const minutes = durationInSeconds / 60;
-        const wpm = Math.round((correctChars / 5) / minutes);
-        setLiveWpm(wpm || 0);
-        
-        // Calculate accuracy
-        const totalCharsTyped = correctChars + incorrectChars;
-        const accuracy = totalCharsTyped > 0 ? Math.round((correctChars / totalCharsTyped) * 100) : 100;
-        setLiveAccuracy(accuracy);
-      }
-    }
-  };
-
   // Function to reset the test
   const resetTest = () => {
-    const wordCount = getWordCount();
+    const wordCount = getWordCount(mode, customWords);
     const newWords = getRandomWords(wordCount);
     setWords(newWords);
     setInput('');
@@ -116,8 +87,10 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     setCorrectChars(0);
     setIncorrectChars(0);
     setIsActive(false);
-    setTimeLeft(getTestDuration());
+    setTimeLeft(getTestDuration(mode, customTime));
     setTimeBetweenKeystrokes([]);
+    setLiveWpm(0);
+    setLiveAccuracy(100);
     wordSpanRefs.current = newWords.map(() => null);
     
     // Focus on the input field
@@ -142,41 +115,17 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
       setEndTime(endTime);
       setIsActive(false);
       
-      const durationInSeconds = (endTime - (startTime || endTime)) / 1000;
-      const totalCharsTyped = correctChars + incorrectChars;
-      
-      // Calculate WPM: (characters / 5) / minutes
-      const minutes = durationInSeconds / 60;
-      const wpm = Math.round((correctChars / 5) / minutes);
-      const rawWpm = Math.round((totalCharsTyped / 5) / minutes);
-      
-      // Calculate accuracy
-      const accuracy = totalCharsTyped > 0 ? Math.round((correctChars / totalCharsTyped) * 100) : 100;
-      
-      // Calculate consistency based on variance in time between keystrokes
-      let consistency = 100;
-      if (timeBetweenKeystrokes.length > 1) {
-        const avg = timeBetweenKeystrokes.reduce((a, b) => a + b, 0) / timeBetweenKeystrokes.length;
-        const variances = timeBetweenKeystrokes.map(t => Math.pow(t - avg, 2));
-        const variance = variances.reduce((a, b) => a + b, 0) / variances.length;
-        const stdDev = Math.sqrt(variance);
-        // Lower stdDev means more consistent typing
-        consistency = Math.max(0, Math.min(100, 100 - (stdDev / avg) * 100));
-      }
-      
-      const result: TestResult = {
-        wpm,
-        accuracy,
-        rawWpm,
-        consistency: Math.round(consistency),
-        date: new Date().toISOString(),
-        mode,
-        duration: mode.startsWith('time') ? getTestDuration() || 0 : getWordCount(),
-        charsTyped: totalCharsTyped,
+      const result = calculateTestResult(
+        startTime,
+        endTime,
         correctChars,
         incorrectChars,
-        wordIndex
-      };
+        wordIndex,
+        mode,
+        customTime,
+        customWords,
+        timeBetweenKeystrokes
+      );
       
       onTestComplete(result);
     }
@@ -227,7 +176,7 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
       setInput('');
       
       // Check if test is complete for word-based tests
-      if (['words25', 'words50', 'words100'].includes(mode) && nextIndex >= getWordCount()) {
+      if (!isTimeBasedTest(mode) && nextIndex >= getWordCount(mode, customWords)) {
         endTest();
         return;
       }
@@ -239,8 +188,10 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
       setCharIndex(inputValue.length);
     }
     
-    // Add live metrics calculation
-    calculateLiveMetrics();
+    // Update live metrics
+    const metrics = calculateLiveMetrics(startTime, correctChars, incorrectChars);
+    setLiveWpm(metrics.wpm);
+    setLiveAccuracy(metrics.accuracy);
   };
 
   // Handle keyboard shortcuts
@@ -275,110 +226,31 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     }
   };
 
-  // Render progress based on test mode
-  const renderProgressBar = () => {
-    if (!isActive && !startTime) {
-      return <Progress value={0} className="mt-4" />;
-    }
-    
-    if (['time15', 'time30', 'time60', 'custom'].includes(mode) && mode !== 'words25' && mode !== 'words50' && mode !== 'words100') {
-      // Time-based test
-      const duration = getTestDuration() || 0;
-      const progress = timeLeft !== null ? (timeLeft / duration) * 100 : 100;
-      return <Progress value={progress} className="mt-4" />;
-    } else {
-      // Word-based test
-      const wordCount = getWordCount();
-      const progress = (wordIndex / wordCount) * 100;
-      return <Progress value={progress} className="mt-4" />;
-    }
-  };
-
-  // Render the timer/counter
-  const renderTestProgress = () => {
-    if (!isActive && !startTime) {
-      // Test hasn't started
-      return <div className="text-black text-xl">Start typing to begin</div>;
-    }
-    
-    if (['time15', 'time30', 'time60', 'custom'].includes(mode) && mode !== 'words25' && mode !== 'words50' && mode !== 'words100') {
-      // Time-based test
-      return (
-        <div className="text-black text-xl flex items-center">
-          <Timer className="inline-block mr-2" /> 
-          <span>{timeLeft || 0}s</span>
-        </div>
-      );
-    } else {
-      // Word-based test
-      return (
-        <div className="text-black text-xl flex items-center">
-          <ArrowRight className="inline-block mr-2" />
-          <span>{wordIndex}/{getWordCount()} words</span>
-        </div>
-      );
-    }
-  };
-
-  // Rendering words with proper styling
-  const renderWords = () => {
-    return (
-      <div 
-        className="text-xl leading-relaxed tracking-wide overflow-hidden max-h-[40vh]"
-        style={{ wordBreak: 'break-word' }}
-      >
-        {words.map((word, wIndex) => (
-          <span
-            key={wIndex}
-            ref={el => wordSpanRefs.current[wIndex] = el}
-            className={`mr-2 ${wordIndex === wIndex ? 'relative' : wIndex < wordIndex ? 'opacity-50' : ''}`}
-          >
-            {word.split('').map((char, cIndex) => {
-              let className = 'character';
-              
-              // Only style the current word's characters
-              if (wIndex === wordIndex) {
-                const inputChar = input[cIndex];
-                if (cIndex < input.length) {
-                  className += inputChar === char ? ' character-correct' : ' character-incorrect';
-                }
-                if (cIndex === charIndex) {
-                  className += ' character-current';
-                }
-              }
-              
-              return <span key={cIndex} className={className}>{char}</span>;
-            })}
-          </span>
-        ))}
-      </div>
-    );
-  };
-
   return (
     <div 
       className="w-full max-w-4xl flex flex-col items-center justify-center px-4 py-8"
       onClick={handleTestAreaClick}
     >
-      <div className="w-full flex justify-between mb-2">
-        {renderTestProgress()}
-        
-        <div className="flex items-center gap-4">
-          <div className="flex flex-col items-center">
-            <span className="text-xl font-bold">{liveWpm}</span>
-            <span className="text-xs uppercase">WPM</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-xl font-bold">{liveAccuracy}%</span>
-            <span className="text-xs uppercase">ACC</span>
-          </div>
-        </div>
-      </div>
-      
-      {renderProgressBar()}
+      <TestProgressIndicator 
+        mode={mode}
+        isActive={isActive}
+        startTime={startTime}
+        timeLeft={timeLeft}
+        wordIndex={wordIndex}
+        customTime={customTime}
+        customWords={customWords}
+        liveWpm={liveWpm}
+        liveAccuracy={liveAccuracy}
+      />
       
       <div className="w-full mt-4 mb-8">
-        {renderWords()}
+        <WordsDisplay 
+          words={words}
+          wordIndex={wordIndex}
+          charIndex={charIndex}
+          input={input}
+          wordSpanRefs={wordSpanRefs}
+        />
       </div>
       
       <input
@@ -394,10 +266,7 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
         spellCheck="false"
       />
       
-      <div className="flex flex-wrap gap-4 mt-4 text-sm">
-        <div>Press <span className="px-1 bg-black text-white">ESC</span> to reset</div>
-        <div>Press <span className="px-1 bg-black text-white">TAB</span> to restart test</div>
-      </div>
+      <TestShortcuts />
     </div>
   );
 };
