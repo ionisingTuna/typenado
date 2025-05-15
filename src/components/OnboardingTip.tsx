@@ -31,10 +31,10 @@ const OnboardingTip: React.FC<OnboardingTipProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md bg-white border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0)] z-50">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="text-sm">
+          <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
+          <DialogDescription className="text-sm text-black/70">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -52,11 +52,11 @@ const OnboardingTip: React.FC<OnboardingTipProps> = ({
         </div>
         <DialogFooter>
           {currentStep < totalSteps ? (
-            <Button onClick={onNext} className="bg-black hover:bg-gray-800">
+            <Button onClick={onNext} className="bg-black hover:bg-gray-800 text-white">
               Next Tip
             </Button>
           ) : (
-            <Button onClick={onClose} className="bg-black hover:bg-gray-800">
+            <Button onClick={onClose} className="bg-black hover:bg-gray-800 text-white">
               Get Started
             </Button>
           )}
