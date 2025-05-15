@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
       
       <div className="text-xs flex justify-end">
         <div className="text-right">
-          <div>MetricType</div>
+          <div>TypeNado</div>
           <div>A minimalist typing test</div>
         </div>
       </div>
