@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Header from '../components/Header';
 import TestArea from '../components/TestArea';
 import Footer from '../components/Footer';
-import OnboardingTip from '../components/OnboardingTip';
+import PointingTip from '../components/PointingTip';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { TestMode, TestResult } from '../types';
 
@@ -37,9 +37,9 @@ const Index: React.FC = () => {
       </main>
       <Footer />
 
-      {/* Onboarding tip dialog */}
+      {/* Onboarding pointing tip */}
       {isOnboarding && currentTip && (
-        <OnboardingTip
+        <PointingTip
           title={currentTip.title}
           description={currentTip.description}
           isOpen={isOnboarding}
@@ -47,6 +47,8 @@ const Index: React.FC = () => {
           onClose={completeOnboarding}
           currentStep={currentStep}
           totalSteps={totalSteps}
+          targetSelector={currentTip.targetSelector}
+          position={currentTip.position}
         />
       )}
     </div>
