@@ -32,15 +32,26 @@ export const calculateLiveMetrics = (
     const durationInSeconds = (Date.now() - startTime) / 1000;
     
     if (durationInSeconds > 0) {
-      // Calculate WPM
+      // Standard WPM calculation: (characters / 5) / minutes
+      // 5 characters is considered an average word
       const minutes = durationInSeconds / 60;
+      
+      // If the test just started (less than 1 second), don't calculate WPM yet
+      if (minutes < 0.016) { // 1 second = 0.016 minutes
+        return { wpm: 0, accuracy: 100 };
+      }
+      
+      // Calculate WPM based on net WPM formula:
+      // Net WPM = ((Characters / 5) - Errors) / Time(minutes)
+      // We'll use correctChars directly instead of subtracting errors
+      // since incorrectChars are already excluded from correctChars
       const wpm = Math.round((correctChars / 5) / minutes);
       
       // Calculate accuracy
       const totalCharsTyped = correctChars + incorrectChars;
       const accuracy = totalCharsTyped > 0 ? Math.round((correctChars / totalCharsTyped) * 100) : 100;
       
-      return { wpm: wpm || 0, accuracy };
+      return { wpm: wpm, accuracy };
     }
   }
   return { wpm: 0, accuracy: 100 };
@@ -60,9 +71,13 @@ export const calculateTestResult = (
   const durationInSeconds = (endTime - (startTime || endTime)) / 1000;
   const totalCharsTyped = correctChars + incorrectChars;
   
-  // Calculate WPM: (characters / 5) / minutes
-  const minutes = durationInSeconds / 60;
+  // Standard WPM calculation: (characters / 5) / minutes
+  const minutes = Math.max(0.001, durationInSeconds / 60); // Prevent division by zero
+  
+  // Calculate net WPM (only counting correct characters)
   const wpm = Math.round((correctChars / 5) / minutes);
+  
+  // Calculate raw WPM (counting all keystrokes)
   const rawWpm = Math.round((totalCharsTyped / 5) / minutes);
   
   // Calculate accuracy
@@ -70,13 +85,20 @@ export const calculateTestResult = (
   
   // Calculate consistency based on variance in time between keystrokes
   let consistency = 100;
-  if (timeBetweenKeystrokes.length > 1) {
-    const avg = timeBetweenKeystrokes.reduce((a, b) => a + b, 0) / timeBetweenKeystrokes.length;
-    const variances = timeBetweenKeystrokes.map(t => Math.pow(t - avg, 2));
+  if (timeBetweenKeystrokes.length > 5) { // Need enough keystrokes for meaningful calculation
+    // Filter out outliers (values that are more than 2 standard deviations from the mean)
+    const filteredTimes = filterOutliers(timeBetweenKeystrokes);
+    
+    // Calculate coefficient of variation (CV) which is std dev / mean
+    const avg = filteredTimes.reduce((a, b) => a + b, 0) / filteredTimes.length;
+    const variances = filteredTimes.map(t => Math.pow(t - avg, 2));
     const variance = variances.reduce((a, b) => a + b, 0) / variances.length;
     const stdDev = Math.sqrt(variance);
-    // Lower stdDev means more consistent typing
-    consistency = Math.max(0, Math.min(100, 100 - (stdDev / avg) * 100));
+    
+    // Lower CV means more consistent typing
+    // Map CV to a 0-100 scale where lower CV = higher consistency
+    const cv = stdDev / avg;
+    consistency = Math.max(0, Math.min(100, 100 - (cv * 100)));
   }
   
   return {
@@ -93,6 +115,20 @@ export const calculateTestResult = (
     wordIndex
   };
 };
+
+// Helper function to filter outliers from an array
+function filterOutliers(arr: number[]): number[] {
+  if (arr.length < 5) return arr;
+  
+  // Calculate mean and standard deviation
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const squaredDiffs = arr.map(val => Math.pow(val - mean, 2));
+  const variance = squaredDiffs.reduce((a, b) => a + b, 0) / arr.length;
+  const stdDev = Math.sqrt(variance);
+  
+  // Filter out values that are more than 2 standard deviations from the mean
+  return arr.filter(val => Math.abs(val - mean) <= 2 * stdDev);
+}
 
 export const isTimeBasedTest = (mode: TestMode): boolean => {
   return ['time15', 'time30', 'time60', 'custom'].includes(mode) && 

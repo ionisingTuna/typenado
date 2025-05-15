@@ -36,25 +36,28 @@ export function useTestTimer({
   useEffect(() => {
     let interval: NodeJS.Timeout | undefined;
     
-    // If this is a time-based test and it's active
-    if (isActive && startTime && isTimeBasedTest(mode)) {
-      const duration = getTestDuration(mode, customTime);
-      if (duration) {
-        interval = setInterval(() => {
-          const elapsed = Math.floor((Date.now() - startTime) / 1000);
-          const remaining = Math.max(0, duration - elapsed);
-          setTimeLeft(remaining);
-          
-          // Update live metrics
-          const metrics = calculateLiveMetrics(startTime, correctChars, incorrectChars);
-          setLiveWpm(metrics.wpm);
-          setLiveAccuracy(metrics.accuracy);
-          
-          if (remaining === 0) {
-            onTestEnd();
+    // If the test is active, update metrics regardless of test type
+    if (isActive && startTime) {
+      interval = setInterval(() => {
+        // Update live metrics for all test types
+        const metrics = calculateLiveMetrics(startTime, correctChars, incorrectChars);
+        setLiveWpm(metrics.wpm);
+        setLiveAccuracy(metrics.accuracy);
+        
+        // Only update timeLeft if this is a time-based test
+        if (isTimeBasedTest(mode)) {
+          const duration = getTestDuration(mode, customTime);
+          if (duration) {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const remaining = Math.max(0, duration - elapsed);
+            setTimeLeft(remaining);
+            
+            if (remaining === 0) {
+              onTestEnd();
+            }
           }
-        }, 100);
-      }
+        }
+      }, 100); // Update every 100ms for smoother WPM display
     }
     
     return () => {
