@@ -2,41 +2,41 @@
 import { useState, useEffect } from 'react';
 import useLocalStorage from './useLocalStorage';
 
+export type TipPosition = 'top' | 'bottom' | 'left' | 'right' | 'center';
+
 // Define the onboarding tips with target selectors
 const onboardingTips = [
   {
     title: "Welcome to TypeNado",
     description: "This quick tour will help you get familiar with the main features. Let's start!",
     targetSelector: null, // No target for initial welcome
-    position: 'center'
+    position: 'center' as TipPosition
   },
   {
     title: "Typing Area",
     description: "This is where you'll type. The text will appear here, and you'll need to type it as quickly and accurately as possible.",
     targetSelector: ".words-display", // Target the typing area
-    position: 'bottom'
+    position: 'bottom' as TipPosition
   },
   {
     title: "Stats Display",
     description: "Your typing statistics are shown here. Track your WPM (Words Per Minute), accuracy, and consistency in real-time.",
     targetSelector: ".test-stats", // Target the stats area
-    position: 'top'
+    position: 'top' as TipPosition
   },
   {
     title: "Test Controls",
     description: "Access test controls here. You can change the test mode, restart the test, or adjust other settings.",
     targetSelector: ".test-shortcuts", // Target the test controls
-    position: 'top'
+    position: 'top' as TipPosition
   },
   {
     title: "Start Typing!",
     description: "You're all set! Just start typing when you're ready, and the timer will begin automatically.",
     targetSelector: ".words-display", // Point back to typing area
-    position: 'bottom'
+    position: 'bottom' as TipPosition
   }
 ];
-
-export type TipPosition = 'top' | 'bottom' | 'left' | 'right' | 'center';
 
 export interface OnboardingTip {
   title: string;
