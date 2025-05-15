@@ -38,7 +38,7 @@ const Landing: React.FC = () => {
               Get Started
             </button>
             <button 
-              onClick={() => window.open('#', '_blank')}
+              onClick={() => navigate('/learn-more')}
               className="px-6 py-3 border-2 border-black hover:bg-black hover:text-white transition-colors text-lg"
             >
               Learn More

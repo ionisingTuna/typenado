@@ -8,6 +8,7 @@ import { useAuth } from "./hooks/useAuth";
 import Index from "./pages/Index";
 import Landing from "./pages/Landing";
 import Profile from "./pages/Profile";
+import LearnMore from "./pages/LearnMore";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => {
             <Route path="/" element={isLoggedIn ? <Navigate to="/app" /> : <Landing />} />
             <Route path="/app" element={isLoggedIn ? <Index /> : <Navigate to="/" />} />
             <Route path="/profile" element={isLoggedIn ? <Profile /> : <Navigate to="/" />} />
+            <Route path="/learn-more" element={<LearnMore />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
