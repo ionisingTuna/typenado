@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TestMode, TestResult } from '../types';
 import WordsDisplay from './test/WordsDisplay';
 import TestProgressIndicator from './test/TestProgressIndicator';
@@ -38,10 +38,44 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     onTestComplete
   });
 
+  // Ensure the input field receives focus when the component mounts
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
+
+  // Add a focus event listener to help debug focus issues
+  useEffect(() => {
+    const onBlur = () => {
+      console.log('TypeNado: Input field lost focus');
+      if (isActive) {
+        console.log('TypeNado: Test is active, attempting to recover focus');
+        // Try to recover focus after a short delay to avoid conflicts
+        setTimeout(() => {
+          if (inputRef.current) {
+            inputRef.current.focus();
+          }
+        }, 100);
+      }
+    };
+
+    const input = inputRef.current;
+    if (input) {
+      input.addEventListener('blur', onBlur);
+      return () => input.removeEventListener('blur', onBlur);
+    }
+  }, [inputRef, isActive]);
+
   return (
     <div 
       className="w-full max-w-4xl flex flex-col items-center justify-center px-4 py-8"
       onClick={handleTestAreaClick}
+      onMouseDown={(e) => {
+        // Prevent default to avoid losing focus when clicking in the test area
+        e.preventDefault();
+        handleTestAreaClick();
+      }}
     >
       <TestProgressIndicator 
         mode={mode}
@@ -76,6 +110,7 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
         autoCorrect="off"
         autoComplete="off"
         spellCheck="false"
+        aria-label="Type here"
       />
       
       <TestShortcuts />
