@@ -1,7 +1,9 @@
 
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { TestMode } from '../../types';
-import { getWordCount, isTimeBasedTest } from '../../utils/testUtils';
+import { useFocusManagement } from './useFocusManagement';
+import { useKeyboardHandlers } from './useKeyboardHandlers';
+import { useInputHandler } from './useInputHandler';
 
 interface UseTestHandlersProps {
   words: string[];
@@ -78,117 +80,41 @@ export function useTestHandlers({
     }
   }, [wordIndex, wordSpanRefs]);
 
-  // Handle user input
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isActive) startTest();
-    
-    const inputValue = e.target.value;
-    setInput(inputValue);
-    
-    // Record time between keystrokes for consistency calculation
-    const currentTime = Date.now();
-    if (lastCharTime && inputValue.length > input.length) { // Only on key press, not backspace
-      const timeDiff = currentTime - lastCharTime;
-      setTimeBetweenKeystrokes(prev => [...prev, timeDiff]);
-    }
-    setLastCharTime(currentTime);
-    
-    const currentWord = words[wordIndex];
-    
-    // Handle space key (word completion)
-    if (inputValue.endsWith(' ')) {
-      const typedWord = inputValue.trim();
-      const isCorrect = typedWord === currentWord;
-      
-      // Update correct/incorrect character counts
-      if (isCorrect) {
-        setCorrectChars(prev => prev + currentWord.length);
-      } else {
-        // Calculate correct and incorrect chars for this word
-        let correctInWord = 0;
-        for (let i = 0; i < Math.min(typedWord.length, currentWord.length); i++) {
-          if (typedWord[i] === currentWord[i]) {
-            correctInWord++;
-          }
-        }
-        
-        setCorrectChars(prev => prev + correctInWord);
-        setIncorrectChars(prev => prev + (Math.max(typedWord.length, currentWord.length) - correctInWord));
-      }
-      
-      // Move to next word
-      const nextIndex = wordIndex + 1;
-      setWordIndex(nextIndex);
-      setCharIndex(0);
-      setInput('');
-      
-      // Check if test is complete for word-based tests
-      if (!isTimeBasedTest(mode) && nextIndex >= getWordCount(mode, customWords)) {
-        endTest();
-        return;
-      }
-      
-      // Scroll words into view if necessary
-      scrollToCurrentWord();
-    } else {
-      // Update character index for current input
-      setCharIndex(inputValue.length);
-    }
-  }, [
-    isActive, input, words, wordIndex, startTest, lastCharTime,
-    setInput, setLastCharTime, setWordIndex, setCharIndex, 
-    setCorrectChars, setIncorrectChars, scrollToCurrentWord,
-    mode, customWords, endTest
-  ]);
+  // Use the extracted hook for focus management
+  const { handleTestAreaClick } = useFocusManagement({
+    isActive,
+    inputRef
+  });
 
-  // Handle keyboard shortcuts
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Escape key to restart test
-    if (e.key === 'Escape') {
-      resetState();
-      e.preventDefault();
-    }
-    // Tab key to restart test (both after completion and during a test)
-    else if (e.key === 'Tab') {
-      resetState();
-      e.preventDefault();
-      // Make sure the input still has focus after resetting
-      setTimeout(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-        }
-      }, 0);
-    }
-  }, [resetState, inputRef]);
+  // Use the extracted hook for keyboard handlers
+  const { handleKeyDown } = useKeyboardHandlers({
+    resetState,
+    inputRef
+  });
 
-  // Focus input on test area click
-  const handleTestAreaClick = useCallback(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [inputRef]);
-  
-  // Add a global click handler to check and recover focus if needed
-  useEffect(() => {
-    // Recovery function to check if test is active but input is not focused
-    const checkAndRecoverFocus = () => {
-      if (isActive && inputRef.current && document.activeElement !== inputRef.current) {
-        inputRef.current.focus();
-        console.log('TypeNado: Recovered input focus');
-      }
-    };
-    
-    // Listen for clicks anywhere in the document
-    document.addEventListener('click', checkAndRecoverFocus);
-    
-    // Also set up a periodic check every 3 seconds to recover focus if lost
-    const intervalId = setInterval(checkAndRecoverFocus, 3000);
-    
-    return () => {
-      document.removeEventListener('click', checkAndRecoverFocus);
-      clearInterval(intervalId);
-    };
-  }, [isActive, inputRef]);
+  // Use the extracted hook for input handling
+  const { handleInputChange } = useInputHandler({
+    words,
+    input,
+    wordIndex,
+    startTime,
+    lastCharTime,
+    isActive,
+    mode,
+    customWords,
+    setInput,
+    setWordIndex,
+    setCharIndex,
+    setStartTime,
+    setLastCharTime,
+    setCorrectChars,
+    setIncorrectChars,
+    setIsActive,
+    setTimeBetweenKeystrokes,
+    startTest,
+    endTest,
+    scrollToCurrentWord
+  });
 
   return {
     handleInputChange,
