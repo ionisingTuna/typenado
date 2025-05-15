@@ -39,16 +39,19 @@ const OnboardingTip: React.FC<OnboardingTipProps> = ({
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
-          <div className="flex justify-center space-x-1 mt-2">
+          <div className="flex justify-center space-x-2 mt-2">
             {Array.from({ length: totalSteps }).map((_, i) => (
               <div
                 key={i}
-                className={`w-2 h-2 rounded-full ${
+                className={`h-2 w-8 rounded ${
                   i === currentStep - 1 ? "bg-black" : "bg-gray-300"
-                }`}
+                } transition-all duration-300`}
               />
             ))}
           </div>
+          <p className="text-center text-sm mt-2 text-gray-500">
+            Step {currentStep} of {totalSteps}
+          </p>
         </div>
         <DialogFooter>
           {currentStep < totalSteps ? (
