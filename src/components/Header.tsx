@@ -7,8 +7,8 @@ const Header: React.FC = () => {
   const navigate = useNavigate();
 
   const handleLogoClick = () => {
-    // Navigate to home and then reload to ensure a fresh test
     navigate('/');
+    // Force a reset of the test
     window.location.reload();
   };
 

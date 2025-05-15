@@ -46,7 +46,66 @@ export function useInputHandler({
   endTest,
   scrollToCurrentWord
 }: UseInputHandlerProps) {
-  // Handle user input
+  // Handle character validation
+  const validateCharacters = useCallback((typedWord: string, correctWord: string) => {
+    let correctInWord = 0;
+    
+    // Compare each character
+    for (let i = 0; i < Math.min(typedWord.length, correctWord.length); i++) {
+      if (typedWord[i] === correctWord[i]) {
+        correctInWord++;
+      }
+    }
+    
+    return {
+      correctChars: correctInWord,
+      incorrectChars: Math.max(typedWord.length, correctWord.length) - correctInWord
+    };
+  }, []);
+
+  // Handle word completion
+  const handleWordCompletion = useCallback((typedWord: string, currentWord: string) => {
+    const isCorrect = typedWord === currentWord;
+    
+    if (isCorrect) {
+      setCorrectChars(prev => prev + currentWord.length);
+    } else {
+      const { correctChars, incorrectChars } = validateCharacters(typedWord, currentWord);
+      setCorrectChars(prev => prev + correctChars);
+      setIncorrectChars(prev => prev + incorrectChars);
+    }
+    
+    // Move to next word
+    const nextIndex = wordIndex + 1;
+    setWordIndex(nextIndex);
+    setCharIndex(0);
+    setInput('');
+    
+    // Check if test is complete for word-based tests
+    if (!isTimeBasedTest(mode) && nextIndex >= getWordCount(mode, customWords)) {
+      endTest();
+      return true;
+    }
+    
+    // Scroll words into view if necessary
+    scrollToCurrentWord();
+    return false;
+  }, [
+    wordIndex, mode, customWords, endTest, scrollToCurrentWord,
+    setCorrectChars, setIncorrectChars, setWordIndex, 
+    setCharIndex, setInput, validateCharacters
+  ]);
+
+  // Track keystroke timing
+  const trackKeystroke = useCallback((currentTime: number) => {
+    if (lastCharTime && input.length > input.length) {
+      const timeDiff = currentTime - lastCharTime;
+      setTimeBetweenKeystrokes(prev => [...prev, timeDiff]);
+    }
+    setLastCharTime(currentTime);
+  }, [lastCharTime, input.length, setLastCharTime, setTimeBetweenKeystrokes]);
+
+  // Handle input change
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isActive) startTest();
     
@@ -55,58 +114,22 @@ export function useInputHandler({
     
     // Record time between keystrokes for consistency calculation
     const currentTime = Date.now();
-    if (lastCharTime && inputValue.length > input.length) { // Only on key press, not backspace
-      const timeDiff = currentTime - lastCharTime;
-      setTimeBetweenKeystrokes(prev => [...prev, timeDiff]);
-    }
-    setLastCharTime(currentTime);
+    trackKeystroke(currentTime);
     
     const currentWord = words[wordIndex];
     
     // Handle space key (word completion)
     if (inputValue.endsWith(' ')) {
       const typedWord = inputValue.trim();
-      const isCorrect = typedWord === currentWord;
-      
-      // Update correct/incorrect character counts
-      if (isCorrect) {
-        setCorrectChars(prev => prev + currentWord.length);
-      } else {
-        // Calculate correct and incorrect chars for this word
-        let correctInWord = 0;
-        for (let i = 0; i < Math.min(typedWord.length, currentWord.length); i++) {
-          if (typedWord[i] === currentWord[i]) {
-            correctInWord++;
-          }
-        }
-        
-        setCorrectChars(prev => prev + correctInWord);
-        setIncorrectChars(prev => prev + (Math.max(typedWord.length, currentWord.length) - correctInWord));
-      }
-      
-      // Move to next word
-      const nextIndex = wordIndex + 1;
-      setWordIndex(nextIndex);
-      setCharIndex(0);
-      setInput('');
-      
-      // Check if test is complete for word-based tests
-      if (!isTimeBasedTest(mode) && nextIndex >= getWordCount(mode, customWords)) {
-        endTest();
-        return;
-      }
-      
-      // Scroll words into view if necessary
-      scrollToCurrentWord();
+      const testCompleted = handleWordCompletion(typedWord, currentWord);
+      if (testCompleted) return;
     } else {
       // Update character index for current input
       setCharIndex(inputValue.length);
     }
   }, [
-    isActive, input, words, wordIndex, startTest, lastCharTime,
-    setInput, setLastCharTime, setWordIndex, setCharIndex, 
-    setCorrectChars, setIncorrectChars, scrollToCurrentWord,
-    mode, customWords, endTest
+    isActive, words, wordIndex, startTest, trackKeystroke,
+    setInput, setCharIndex, handleWordCompletion
   ]);
 
   return { handleInputChange };
