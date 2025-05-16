@@ -4,6 +4,7 @@ import { TestMode, TestResult } from '../types';
 import WordsDisplay from './test/WordsDisplay';
 import TestProgressIndicator from './test/TestProgressIndicator';
 import TestShortcuts from './test/TestShortcuts';
+import LiveWpmGraph from './test/LiveWpmGraph';
 import { useTestInput } from '../hooks/useTestInput';
 
 interface TestAreaProps {
@@ -88,6 +89,15 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
         liveWpm={liveWpm}
         liveAccuracy={liveAccuracy}
       />
+      
+      {/* Add LiveWpmGraph component */}
+      {isActive && startTime && (
+        <LiveWpmGraph
+          isActive={isActive}
+          startTime={startTime}
+          liveWpm={liveWpm}
+        />
+      )}
       
       <div className="w-full mt-4 mb-8">
         <WordsDisplay 
