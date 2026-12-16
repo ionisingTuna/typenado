@@ -1,73 +1,53 @@
-# Welcome to your Lovable project
+# TypeNado
 
-## Project info
+A clean, minimalist typing speed test inspired by Monkeytype. One minute, a stream of words, and two numbers that tell you how you did: words per minute and accuracy.
 
-**URL**: https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878
+Lovable project: https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **60-second typing test** - the timer starts with your first keystroke, and live WPM, live accuracy and a live WPM graph update as you type.
+- **Keyboard shortcuts** - press `Esc` to reset the test or `Tab` to restart it.
+- **Onboarding tips** - first-run pointers walk you through the test.
+- **Landing and Learn More pages** - a short intro to the test and how it works.
+- **Local-only** - no account or backend. Signing in is a local toggle, and sign-in and onboarding state live in your browser's localStorage.
 
-**Use Lovable**
+## In the codebase, not yet wired into the UI
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878) and start prompting.
+- Additional test modes: 15/30/60-second timers, 25/50/100-word tests, and custom time or word counts (`src/components/ModeSelector.tsx`).
+- A results screen with WPM, accuracy, raw WPM and consistency (`src/components/TestResults.tsx`).
+- A stats dashboard with averages, best WPM, a monthly activity heatmap, a 30-day WPM trend and a paginated results table (`src/components/Stats.tsx`).
+- A retro CRT display mode with scanlines (`src/components/CrtMode.tsx`).
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+- Vite 5, React 18, TypeScript
+- Tailwind CSS + shadcn/ui (Radix)
+- React Router 6, TanStack Query, Recharts, lucide-react
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Getting started
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+# Install dependencies
 npm i
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start the dev server on http://localhost:8080
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Other scripts:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build      # production build
+npm run build:dev  # development-mode build
+npm run lint       # ESLint
+npm run preview    # preview the production build
+```
 
-**Use GitHub Codespaces**
+## Editing and publishing
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Changes made in the [Lovable project](https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878) are committed to this repo automatically, and pushed changes are reflected in Lovable. You can also clone the repo and work locally as described above.
 
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+To publish the live app, open the Lovable project and click Share -> Publish.
