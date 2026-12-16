@@ -1,82 +1,42 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { version } from '../../package.json';
+import './landing.css';
 
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import LoginButton from '../components/LoginButton';
-import Footer from '../components/Footer';
+export default function Landing() {
+  const { login } = useAuth();
 
-const Landing: React.FC = () => {
-  const navigate = useNavigate();
-  
-  const handleGetStarted = () => {
-    navigate('/app');
-  };
-  
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Header */}
-      <header className="w-full p-8 flex justify-between items-center">
-        <div className="flex items-center">
-          <div className="w-8 h-8 bg-black mr-2"></div>
-          <span className="font-bold text-xl">TypeNado</span>
-        </div>
-        <LoginButton isLandingPage={true} />
+    <div className="type-landing">
+      <header className="type-bar">
+        <div className="type-brand"><span aria-hidden="true">T<span>_</span></span> TypeNado</div>
+        <span className="type-version">v{version}</span>
       </header>
-      
-      {/* Hero Section */}
-      <main className="flex-grow flex flex-col items-center justify-center px-4 py-16">
-        <div className="max-w-3xl text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-8">Improve Your Typing Speed</h1>
-          <p className="text-xl mb-12 max-w-2xl mx-auto">
-            TypeNado is a minimalist typing test application designed to help you measure and improve your typing speed and accuracy.
-          </p>
-          
-          <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <button 
-              onClick={handleGetStarted}
-              className="px-6 py-3 bg-black text-white hover:bg-gray-800 transition-colors text-lg"
-            >
-              Get Started
-            </button>
-            <button 
-              onClick={() => navigate('/learn-more')}
-              className="px-6 py-3 border-2 border-black hover:bg-black hover:text-white transition-colors text-lg"
-            >
-              Learn More
-            </button>
+      <main className="type-main">
+        <section className="type-hero" aria-labelledby="type-title">
+          <div className="type-copy">
+            <p className="type-tag">01 / THE 60-SECOND TYPING TEST</p>
+            <h1 id="type-title">Find your <em>typing pace.</em></h1>
+            <p className="type-lede">One minute, a stream of words, and two numbers that tell you how you did: words per minute and accuracy.</p>
+            <div className="type-actions">
+              <button type="button" onClick={login}>Start typing <span aria-hidden="true">↵</span></button>
+              <Link to="/learn-more">How it works</Link>
+            </div>
           </div>
-        </div>
+          <figure className="type-sample" aria-label="Illustrated example of a typing test">
+            <div className="type-sample-bar"><span><i /> TEST PREVIEW</span><span>60 SEC</span></div>
+            <div className="type-sample-text" aria-hidden="true"><strong>small steps</strong><span className="type-cursor" /> make steady progress one word at a time</div>
+            <figcaption className="type-sample-metrics">
+              <span><b>62</b> WPM</span><span><b>98%</b> ACCURACY</span><span>Example result</span>
+            </figcaption>
+          </figure>
+        </section>
+        <section aria-label="Using TypeNado" className="type-guide">
+          <div><span>01</span><h2>Begin with a word</h2><p>Start typing when you're ready. The timer starts with you.</p></div>
+          <div><span>02</span><h2>Read your result</h2><p>See your speed and accuracy as you type.</p></div>
+          <div><span>03</span><h2>Try again</h2><p>Use <kbd>Esc</kbd> to reset a test and take another run.</p></div>
+        </section>
       </main>
-      
-      {/* Features Section */}
-      <section className="py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold mb-12 text-center">Features</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="border-2 border-black p-6">
-              <div className="w-12 h-12 bg-black mb-4"></div>
-              <h3 className="text-xl font-bold mb-2">Accurate Metrics</h3>
-              <p>Track your WPM, accuracy, and consistency to improve your typing skills.</p>
-            </div>
-            
-            <div className="border-2 border-black p-6">
-              <div className="w-12 h-12 bg-black mb-4"></div>
-              <h3 className="text-xl font-bold mb-2">Multiple Test Modes</h3>
-              <p>Practice with time-based or word-count-based tests to suit your preference.</p>
-            </div>
-            
-            <div className="border-2 border-black p-6">
-              <div className="w-12 h-12 bg-black mb-4"></div>
-              <h3 className="text-xl font-bold mb-2">Progress Tracking</h3>
-              <p>Track your progress over time with detailed statistics and visualizations.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      
-      <Footer />
     </div>
   );
-};
-
-export default Landing;
+}
