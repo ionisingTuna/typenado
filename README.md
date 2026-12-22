@@ -2,8 +2,6 @@
 
 A clean, minimalist typing speed test inspired by Monkeytype. One minute, a stream of words, and two numbers that tell you how you did: words per minute and accuracy.
 
-Lovable project: https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878
-
 ## Features
 
 - **60-second typing test** - the timer starts with your first keystroke, and live WPM, live accuracy and a live WPM graph update as you type.
@@ -45,9 +43,3 @@ npm run build:dev  # development-mode build
 npm run lint       # ESLint
 npm run preview    # preview the production build
 ```
-
-## Editing and publishing
-
-Changes made in the [Lovable project](https://lovable.dev/projects/5f282426-34d5-4d47-a266-19c1fc3a2878) are committed to this repo automatically, and pushed changes are reflected in Lovable. You can also clone the repo and work locally as described above.
-
-To publish the live app, open the Lovable project and click Share -> Publish.
