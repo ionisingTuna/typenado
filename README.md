@@ -2,6 +2,12 @@
 
 A clean, minimalist typing speed test inspired by Monkeytype. One minute, a stream of words, and two numbers that tell you how you did: words per minute and accuracy.
 
+## Screenshots
+
+![TypeNado typing test with the practice text, speed, and accuracy counters](./typing-practice.png)
+
+The typing test in a fresh local session.
+
 ## Features
 
 - **60-second typing test** - the timer starts with your first keystroke, and live WPM, live accuracy and a live WPM graph update as you type.
