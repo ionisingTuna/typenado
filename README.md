@@ -49,3 +49,23 @@ npm run build:dev  # development-mode build
 npm run lint       # ESLint
 npm run preview    # preview the production build
 ```
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["React typing test screen"] --> B["Test hooks: input, timer and word progression"]
+    B --> C["Live WPM and accuracy"]
+    C --> D["Test display and WPM chart"]
+    A <-->|"Onboarding and local sign-in state"| E["Browser localStorage"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Node.js and npm"] --> B["npm ci"]
+    B --> C["npm run dev: local typing test"]
+    B --> D["npm test"]
+    B --> E["npm run build: static bundle"]
+```
