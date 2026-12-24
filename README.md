@@ -1,5 +1,7 @@
 # TypeNado
 
+https://github.com/user-attachments/assets/2d347767-51b8-468d-bf01-2727898d963d
+
 [Watch the 8 second promo](promo/promo.mp4)
 
 A clean, minimalist typing speed test inspired by Monkeytype. One minute, a stream of words, and two numbers that tell you how you did: words per minute and accuracy.
