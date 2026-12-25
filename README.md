@@ -15,7 +15,8 @@ The typing test in a fresh local session.
 ## Features
 
 - **60-second typing test** - the timer starts with your first keystroke, and live WPM, live accuracy and a live WPM graph update as you type.
-- **Keyboard shortcuts** - press `Esc` to reset the test or `Tab` to restart it.
+- **Results** - review WPM, accuracy, raw WPM and consistency when time is up. Choose **Restart test** to begin again.
+- **Keyboard shortcuts** - press `Esc` to reset the test or `Tab` to restart while the typing field is focused.
 - **Onboarding tips** - first-run pointers walk you through the test.
 - **Landing and Learn More pages** - a short intro to the test and how it works.
 - **Local-only** - no account or backend. Signing in is a local toggle, and sign-in and onboarding state live in your browser's localStorage.
@@ -23,7 +24,6 @@ The typing test in a fresh local session.
 ## In the codebase, not yet wired into the UI
 
 - Additional test modes: 15/30/60-second timers, 25/50/100-word tests, and custom time or word counts (`src/components/ModeSelector.tsx`).
-- A results screen with WPM, accuracy, raw WPM and consistency (`src/components/TestResults.tsx`).
 - A stats dashboard with averages, best WPM, a monthly activity heatmap, a 30-day WPM trend and a paginated results table (`src/components/Stats.tsx`).
 - A retro CRT display mode with scanlines (`src/components/CrtMode.tsx`).
 
