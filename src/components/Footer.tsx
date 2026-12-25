@@ -10,7 +10,7 @@ const Footer: React.FC = () => {
           <span className="px-1 bg-black text-white mr-2">ESC</span>Reset test
         </div>
         <div className="mt-1">
-          <span className="px-1 bg-black text-white mr-2">TAB</span>Restart after completion
+          <span className="px-1 bg-black text-white mr-2">TAB</span>Restart in the typing area
         </div>
       </div>
       

@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { TestResult } from '../types';
 
 interface TestResultsProps {
@@ -8,20 +8,8 @@ interface TestResultsProps {
 }
 
 const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
-  // Add tab key listener for quick restart
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        onRestart();
-      }
-    };
-    
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onRestart]);
+  const summary = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { summary.current?.focus(); }, []);
 
   const formatMode = (mode: string) => {
     if (mode.startsWith('time')) {
@@ -33,7 +21,8 @@ const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
   };
 
   return (
-    <div className="w-full max-w-4xl animate-fade-in">
+    <section className="w-full max-w-4xl" aria-labelledby="test-results-title">
+      <h1 id="test-results-title" ref={summary} tabIndex={-1} className="text-3xl font-bold mb-6">Test results</h1>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
         <div className="flex flex-col items-center">
           <span className="text-5xl font-bold">{result.wpm}</span>
@@ -82,9 +71,9 @@ const TestResults: React.FC<TestResultsProps> = ({ result, onRestart }) => {
         onClick={onRestart}
         className="mode-button w-full md:w-auto"
       >
-        Restart Test (or press Tab)
+        Restart test
       </button>
-    </div>
+    </section>
   );
 };
 
