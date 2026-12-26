@@ -46,38 +46,8 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
     }
   }, []);
 
-  // Add a focus event listener to help debug focus issues
-  useEffect(() => {
-    const onBlur = () => {
-      console.log('TypeNado: Input field lost focus');
-      if (isActive) {
-        console.log('TypeNado: Test is active, attempting to recover focus');
-        // Try to recover focus after a short delay to avoid conflicts
-        setTimeout(() => {
-          if (inputRef.current) {
-            inputRef.current.focus();
-          }
-        }, 100);
-      }
-    };
-
-    const input = inputRef.current;
-    if (input) {
-      input.addEventListener('blur', onBlur);
-      return () => input.removeEventListener('blur', onBlur);
-    }
-  }, [inputRef, isActive]);
-
   return (
-    <div 
-      className="w-full max-w-4xl flex flex-col items-center justify-center px-4 py-8"
-      onClick={handleTestAreaClick}
-      onMouseDown={(e) => {
-        // Prevent default to avoid losing focus when clicking in the test area
-        e.preventDefault();
-        handleTestAreaClick();
-      }}
-    >
+    <div className="w-full max-w-4xl flex flex-col items-center justify-center px-4 py-8">
       <TestProgressIndicator 
         mode={mode}
         isActive={isActive}
@@ -99,7 +69,7 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
         />
       )}
       
-      <div className="w-full mt-4 mb-8">
+      <div className="w-full mt-4 mb-8 rounded-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-4" onClick={handleTestAreaClick}>
         <WordsDisplay 
           words={words}
           wordIndex={wordIndex}
@@ -107,22 +77,23 @@ const TestArea: React.FC<TestAreaProps> = ({ mode, customTime, customWords, onTe
           input={input}
           wordSpanRefs={wordSpanRefs}
         />
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          className="absolute opacity-0 h-0"
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck="false"
+          aria-label="Type here"
+        />
       </div>
-      
-      <input
-        ref={inputRef}
-        type="text"
-        value={input}
-        onChange={handleInputChange}
-        onKeyDown={handleKeyDown}
-        className="absolute opacity-0 h-0"
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        spellCheck="false"
-        aria-label="Type here"
-      />
-      
+      <button type="button" className="mode-button" onClick={() => { resetTest(); handleTestAreaClick(); }}>
+        Restart test
+      </button>
       <TestShortcuts />
     </div>
   );

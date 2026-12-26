@@ -16,7 +16,7 @@ The typing test in a fresh local session.
 
 - **60-second typing test** - the timer starts with your first keystroke, and live WPM, live accuracy and a live WPM graph update as you type.
 - **Results** - review WPM, accuracy, raw WPM and consistency when time is up. Choose **Restart test** to begin again.
-- **Keyboard shortcuts** - press `Esc` to reset the test or `Tab` to restart while the typing field is focused.
+- **Keyboard shortcuts** - press `Esc` to reset the test while the typing field is focused. `Tab` moves between controls.
 - **Onboarding tips** - first-run pointers walk you through the test.
 - **Landing and Learn More pages** - a short intro to the test and how it works.
 - **Local-only** - no account or backend. Signing in is a local toggle, and sign-in and onboarding state live in your browser's localStorage.
