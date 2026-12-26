@@ -97,9 +97,10 @@ export function useInputHandler({
   ]);
 
   // Track keystroke timing
-  const trackKeystroke = useCallback((currentTime: number) => {
-    if (lastCharTime && input.length > input.length) {
-      const timeDiff = currentTime - lastCharTime;
+  const trackKeystroke = useCallback((currentTime: number, nextLength: number) => {
+    if (nextLength <= input.length) return;
+    if (lastCharTime !== null) {
+      const timeDiff = Math.max(1, currentTime - lastCharTime);
       setTimeBetweenKeystrokes(prev => [...prev, timeDiff]);
     }
     setLastCharTime(currentTime);
@@ -114,7 +115,7 @@ export function useInputHandler({
     
     // Record time between keystrokes for consistency calculation
     const currentTime = Date.now();
-    trackKeystroke(currentTime);
+    trackKeystroke(currentTime, inputValue.length);
     
     const currentWord = words[wordIndex];
     
