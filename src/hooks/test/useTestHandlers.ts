@@ -81,16 +81,10 @@ export function useTestHandlers({
   }, [wordIndex, wordSpanRefs]);
 
   // Use the extracted hook for focus management
-  const { handleTestAreaClick } = useFocusManagement({
-    isActive,
-    inputRef
-  });
+  const { handleTestAreaClick } = useFocusManagement(inputRef);
 
   // Use the extracted hook for keyboard handlers
-  const { handleKeyDown } = useKeyboardHandlers({
-    resetState,
-    inputRef
-  });
+  const { handleKeyDown } = useKeyboardHandlers({ resetState });
 
   // Use the extracted hook for input handling
   const { handleInputChange } = useInputHandler({
