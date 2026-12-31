@@ -34,7 +34,7 @@ export function useTestTimer({
 
   // Timer logic
   useEffect(() => {
-    let interval: NodeJS.Timeout | undefined;
+    let interval: ReturnType<typeof setInterval> | undefined;
     
     // If the test is active, update metrics regardless of test type
     if (isActive && startTime) {
